@@ -120,6 +120,12 @@ class DyslexiaPredictor:
         except Exception as e:
             logger.error(f"Prediction failed for {image_path}: {str(e)}")
             raise
+
+        # optionally invert the raw score if configured
+        from config import INVERT_PREDICTION
+        if INVERT_PREDICTION:
+            logger.debug("Inverting prediction probability due to INVERT_PREDICTION flag")
+            prediction = 1.0 - prediction
         
         # Determine class based on threshold
         if prediction >= self.threshold:
@@ -202,6 +208,11 @@ class DyslexiaPredictor:
         
         # Predict
         prediction = self.model.predict(image_batch, verbose=0)[0][0]
+        # apply inversion if requested
+        from config import INVERT_PREDICTION
+        if INVERT_PREDICTION:
+            logger.debug("Inverting prediction probability due to INVERT_PREDICTION flag")
+            prediction = 1.0 - prediction
         
         # Determine class
         if prediction >= self.threshold:

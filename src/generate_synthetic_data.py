@@ -204,7 +204,7 @@ class SyntheticHandwritingGenerator:
         return image
     
     def generate_batch(self, num_dyslexic=100, num_non_dyslexic=100,
-                      output_dir=RAW_DATA_DIR):
+                      output_dir=RAW_DATA_DIR, start_index=0):
         """
         Generate a batch of synthetic training images.
         
@@ -212,6 +212,7 @@ class SyntheticHandwritingGenerator:
             num_dyslexic (int): Number of dyslexic samples to generate
             num_non_dyslexic (int): Number of non-dyslexic samples to generate
             output_dir (str): Directory to save generated images
+            start_index (int): Starting index for file naming
         """
         # Create output directories
         dyslexic_dir = os.path.join(output_dir, 'dyslexic')
@@ -225,7 +226,7 @@ class SyntheticHandwritingGenerator:
         # Generate dyslexic samples
         for i in range(num_dyslexic):
             image = self.generate_dyslexic_sample()
-            filename = os.path.join(dyslexic_dir, f'dyslexic_{i:04d}.png')
+            filename = os.path.join(dyslexic_dir, f'dyslexic_{i+start_index:04d}.png')
             cv2.imwrite(filename, image)
             
             if (i + 1) % 25 == 0:
@@ -236,7 +237,7 @@ class SyntheticHandwritingGenerator:
         # Generate non-dyslexic samples
         for i in range(num_non_dyslexic):
             image = self.generate_non_dyslexic_sample()
-            filename = os.path.join(non_dyslexic_dir, f'non_dyslexic_{i:04d}.png')
+            filename = os.path.join(non_dyslexic_dir, f'non_dyslexic_{i+start_index:04d}.png')
             cv2.imwrite(filename, image)
             
             if (i + 1) % 25 == 0:
@@ -247,6 +248,51 @@ class SyntheticHandwritingGenerator:
         logger.info(f"Non-dyslexic samples: {non_dyslexic_dir}")
         
         return dyslexic_dir, non_dyslexic_dir
+    
+    def generate_non_dyslexic_only(self, num_non_dyslexic=100, output_dir=RAW_DATA_DIR):
+        """
+        Generate only non-dyslexic samples, starting from the next available index.
+        
+        Args:
+            num_non_dyslexic (int): Number of non-dyslexic samples to generate
+            output_dir (str): Directory to save generated images
+        """
+        non_dyslexic_dir = os.path.join(output_dir, 'non_dyslexic')
+        os.makedirs(non_dyslexic_dir, exist_ok=True)
+        
+        # Find the next available index
+        existing_files = [f for f in os.listdir(non_dyslexic_dir) if f.startswith('non_dyslexic_') and f.endswith('.png')]
+        if existing_files:
+            indices = []
+            for f in existing_files:
+                try:
+                    # Extract number from filename like 'non_dyslexic_0123.png'
+                    parts = f.split('_')
+                    if len(parts) >= 3:
+                        num_part = parts[2]  # '0123.png'
+                        idx = int(num_part.split('.')[0])  # '0123'
+                        indices.append(idx)
+                except (ValueError, IndexError):
+                    continue  # Skip files that don't match the expected pattern
+            start_index = max(indices) + 1 if indices else 0
+        else:
+            start_index = 0
+        
+        logger.info(f"Generating {num_non_dyslexic} additional non-dyslexic samples starting from index {start_index}...")
+        
+        # Generate non-dyslexic samples
+        for i in range(num_non_dyslexic):
+            image = self.generate_non_dyslexic_sample()
+            filename = os.path.join(non_dyslexic_dir, f'non_dyslexic_{i+start_index:04d}.png')
+            cv2.imwrite(filename, image)
+            
+            if (i + 1) % 25 == 0:
+                logger.info(f"Generated {i + 1} non-dyslexic samples")
+        
+        logger.info(f"Additional non-dyslexic samples generated!")
+        logger.info(f"Non-dyslexic samples: {non_dyslexic_dir}")
+        
+        return non_dyslexic_dir
 
 
 def create_sample_images():
@@ -302,18 +348,13 @@ def main():
     # Initialize generator
     generator = SyntheticHandwritingGenerator()
     
-    # Generate samples
-    print("Generating synthetic data...")
-    print(f"Dyslexic samples: {NUM_SYNTHETIC_DYSLEXIC_SAMPLES}")
-    print(f"Non-dyslexic samples: {NUM_SYNTHETIC_NON_DYSLEXIC_SAMPLES}")
+    # Generate additional non-dyslexic samples
+    print("Generating additional non-dyslexic data...")
+    print(f"Additional non-dyslexic samples: 100")
     
-    generator.generate_batch(
-        num_dyslexic=NUM_SYNTHETIC_DYSLEXIC_SAMPLES,
-        num_non_dyslexic=NUM_SYNTHETIC_NON_DYSLEXIC_SAMPLES,
-        output_dir=RAW_DATA_DIR
-    )
+    generator.generate_non_dyslexic_only(num_non_dyslexic=100)
     
-    print("\nData generation complete!")
+    print("\nAdditional data generation complete!")
     print(f"Data saved to: {RAW_DATA_DIR}")
 
 

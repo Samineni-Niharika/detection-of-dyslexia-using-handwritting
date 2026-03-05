@@ -65,6 +65,13 @@ TEST_SPLIT = 0.2       # 20% for testing
 # Random seed for reproducibility
 RANDOM_SEED = 42
 
+# ==================== DATA INVERSION ====================
+# Invert labels if folder structure is swapped (dyslexic folder has non-dyslexic images and vice versa)
+INVERT_LABELS = False
+
+# Invert prediction probabilities at inference (use if model was trained with inverted labels)
+INVERT_PREDICTION = True
+
 # ==================== CNN MODEL ARCHITECTURE ====================
 # Model architecture parameters
 BATCH_NORMALIZATION = True

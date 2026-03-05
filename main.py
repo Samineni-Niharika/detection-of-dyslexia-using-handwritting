@@ -119,6 +119,12 @@ class DyslexiaDetectionPipeline:
         
         filepaths = np.array(filepaths)
         labels = np.array(labels)
+
+        # invert labels if the configuration indicates the folders are swapped
+        from config import INVERT_LABELS
+        if INVERT_LABELS:
+            print("[WARNING] INVERT_LABELS is True: flipping dyslexic/non-dyslexic labels")
+            labels = 1 - labels
         
         print(f"✓ Loaded {len(filepaths)} images")
         print(f"  Dyslexic: {np.sum(labels)} samples")

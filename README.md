@@ -371,6 +371,31 @@ predictor.set_threshold(0.6)  # Higher threshold = fewer dyslexia predictions
 result = predictor.predict_single_image('test.jpg')
 ```
 
+### 5. **Invert Labels / Predictions**
+
+In some cases the dataset folders may be mislabeled or the trained
+model has learned the opposite mapping (e.g. neat handwriting predicts
+"Dyslexic"). Two config flags can be used to correct this without
+retraining:
+
+```python
+from src.config import INVERT_LABELS, INVERT_PREDICTION
+
+# Flip labels when loading data for training/testing
+INVERT_LABELS = True
+
+# Flip prediction probability at inference time
+INVERT_PREDICTION = True
+```
+
+- `INVERT_LABELS` changes the labels assigned during dataset loading
+  (helpful if the `dyslexic` and `non_dyslexic` folders are swapped).
+- `INVERT_PREDICTION` subtracts model scores from 1.0 so that a high
+  number becomes low, effectively reversing the prediction output.
+
+These flags can be toggled in `src/config.py` or set dynamically before
+running training or inference.
+
 ---
 
 ## 🌐 Web Application (Streamlit)
