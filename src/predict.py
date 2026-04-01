@@ -18,12 +18,12 @@ import logging
 import tensorflow as tf
 from pathlib import Path
 
-from config import (
+from .config import (
     MODEL_PATH, BEST_MODEL_PATH, LOGS_DIR,
     IMAGE_HEIGHT, IMAGE_WIDTH, IMAGE_CHANNELS,
     PREDICTION_THRESHOLD, CLASS_LABELS
 )
-from data_preprocessing import ImagePreprocessor
+from .data_preprocessing import ImagePreprocessor
 
 # Setup logging
 logging.basicConfig(
@@ -122,7 +122,7 @@ class DyslexiaPredictor:
             raise
 
         # optionally invert the raw score if configured
-        from config import INVERT_PREDICTION
+        from .config import INVERT_PREDICTION
         if INVERT_PREDICTION:
             logger.debug("Inverting prediction probability due to INVERT_PREDICTION flag")
             prediction = 1.0 - prediction
@@ -209,7 +209,7 @@ class DyslexiaPredictor:
         # Predict
         prediction = self.model.predict(image_batch, verbose=0)[0][0]
         # apply inversion if requested
-        from config import INVERT_PREDICTION
+        from .config import INVERT_PREDICTION
         if INVERT_PREDICTION:
             logger.debug("Inverting prediction probability due to INVERT_PREDICTION flag")
             prediction = 1.0 - prediction

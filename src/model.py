@@ -22,7 +22,7 @@ import logging
 import os
 
 # Import configuration
-from config import (
+from .config import (
     IMAGE_HEIGHT, IMAGE_WIDTH, IMAGE_CHANNELS,
     BATCH_NORMALIZATION, DROPOUT_RATE, CONV_FILTERS,
     NUM_CLASSES, LOGS_DIR

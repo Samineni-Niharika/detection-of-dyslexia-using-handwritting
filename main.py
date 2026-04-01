@@ -8,11 +8,13 @@ This script demonstrates the complete workflow:
 3. Build and train the model
 4. Evaluate on test set
 5. Make predictions on new images
+6. Run eye movement analysis
+7. Combined assessment
 
 Run this to see the full pipeline in action!
 
 Author: ML Team
-Date: 2024
+Date: 2026
 """
 
 import os
@@ -21,7 +23,7 @@ import numpy as np
 import logging
 from pathlib import Path
 
-# Add src to path
+# Add src to path (runtime support)
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
 
 # Suppress TensorFlow warnings
@@ -29,19 +31,24 @@ os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 import tensorflow as tf
 tf.get_logger().setLevel(logging.ERROR)
 
-from config import (
+# Use explicit src package names for static analysis
+from src.config import (
     DATA_DIR, RAW_DATA_DIR, MODEL_PATH, LOGS_DIR,
     BATCH_SIZE, EPOCHS, LEARNING_RATE, IMAGE_HEIGHT, IMAGE_WIDTH,
     TRAIN_SPLIT, VAL_SPLIT, TEST_SPLIT, RANDOM_SEED
 )
-from data_preprocessing import (
+from src.data_preprocessing import (
     ImagePreprocessor, DatasetSplitter, explain_feature_extraction
 )
-from model import DyslexiaCNNModel, get_model_info
-from train import ModelTrainer
-from evaluate import ModelEvaluator, interpret_metrics
-from predict import DyslexiaPredictor
-from generate_synthetic_data import SyntheticHandwritingGenerator
+from src.model import DyslexiaCNNModel, get_model_info
+from src.train import ModelTrainer
+from src.evaluate import ModelEvaluator, interpret_metrics
+from src.predict import DyslexiaPredictor
+from src.generate_synthetic_data import SyntheticHandwritingGenerator
+
+# Import eye movement analysis modules
+from src.combined_analysis import CombinedDyslexiaAnalyzer, DyslexiaAssessmentPipeline
+from src.eye_interface import EyeTrackingInterface
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -121,7 +128,7 @@ class DyslexiaDetectionPipeline:
         labels = np.array(labels)
 
         # invert labels if the configuration indicates the folders are swapped
-        from config import INVERT_LABELS
+        from src.config import INVERT_LABELS
         if INVERT_LABELS:
             print("[WARNING] INVERT_LABELS is True: flipping dyslexic/non-dyslexic labels")
             labels = 1 - labels
@@ -303,6 +310,89 @@ class DyslexiaDetectionPipeline:
         print("-" * 70)
         print(f"\n✓ Prediction accuracy on sample: {correct}/{num_samples} ({100*correct/num_samples:.0f}%)")
     
+    def step7_run_eye_movement_analysis(self):
+        """Step 7: Run eye movement analysis."""
+        print("\n" + "="*70)
+        print("STEP 7: EYE MOVEMENT ANALYSIS")
+        print("="*70)
+        
+        print("\nThis step demonstrates the eye movement analysis capability.")
+        print("A child-friendly interface will open for interactive eye tracking.")
+        print("\nFeatures:")
+        print("  - Real-time eye tracking using webcam")
+        print("  - Multiple visual tasks (object tracking, dot following, etc.)")
+        print("  - Feature extraction (fixations, saccades, regressions)")
+        print("  - ML-based dyslexia risk prediction")
+        
+        user_input = input("\nWould you like to run the eye movement analysis? (y/n): ").strip().lower()
+        
+        if user_input == 'y':
+            print("\nStarting eye tracking interface...")
+            print("Press ESC to close the interface")
+            print("-" * 70)
+            
+            try:
+                interface = EyeTrackingInterface()
+                interface.run()
+                print("-" * 70)
+                print("✓ Eye movement analysis completed")
+                
+            except Exception as e:
+                logger.error(f"Eye movement analysis failed: {e}")
+                print(f"\n✗ Error running eye analysis: {e}")
+                print("  Note: Webcam access is required for this feature")
+        else:
+            print("✓ Skipping eye movement analysis")
+    
+    def step8_run_combined_assessment(self):
+        """Step 8: Run combined assessment (eye + handwriting)."""
+        print("\n" + "="*70)
+        print("STEP 8: COMBINED ASSESSMENT")
+        print("="*70)
+        
+        print("\nThe combined assessment fuses eye movement and handwriting analysis")
+        print("for improved dyslexia prediction accuracy.")
+        print("\nCapabilities:")
+        print("  - Multi-modal feature fusion")
+        print("  - Weighted ensemble scoring")
+        print("  - Confidence assessment")
+        print("  - Personalized recommendations")
+        
+        user_input = input("\nWould you like to run the combined assessment? (y/n): ").strip().lower()
+        
+        if user_input == 'y':
+            print("\nInitializing combined analyzer...")
+            print("-" * 70)
+            
+            try:
+                analyzer = CombinedDyslexiaAnalyzer()
+                
+                # For demo purposes, run with sample data
+                print("Running combined assessment (using eye movement data)...")
+                
+                results = analyzer.run_complete_assessment()
+                
+                print("-" * 70)
+                print("✓ Combined assessment completed")
+                
+                # Display results
+                if results and 'combined_prediction' in results:
+                    prediction = results['combined_prediction']
+                    print("\nResults Summary:")
+                    print(f"  Risk Level: {prediction.get('risk_level', 'Unknown').upper()}")
+                    print(f"  Dyslexia Probability: {prediction.get('combined_probability', 0):.1%}")
+                    print(f"  Confidence: {prediction.get('confidence', 0):.1%}")
+                    
+                    print("\nRecommendations:")
+                    for i, rec in enumerate(results.get('recommendations', []), 1):
+                        print(f"  {i}. {rec}")
+                
+            except Exception as e:
+                logger.error(f"Combined assessment failed: {e}")
+                print(f"\n✗ Error running combined assessment: {e}")
+        else:
+            print("✓ Skipping combined assessment")
+    
     def run_complete_pipeline(self):
         """Run the complete pipeline."""
         try:
@@ -324,6 +414,12 @@ class DyslexiaDetectionPipeline:
             # Step 6: Predict
             self.step6_make_predictions()
             
+            # Step 7: Eye movement analysis (optional)
+            self.step7_run_eye_movement_analysis()
+            
+            # Step 8: Combined assessment (optional)
+            self.step8_run_combined_assessment()
+            
             # Summary
             print("\n" + "="*70)
             print("PIPELINE COMPLETE!")
@@ -334,14 +430,24 @@ Next Steps:
 -----------
 1. Run the web app: streamlit run app.py
 2. Upload your own handwriting images for predictions
-3. Check the logs in 'logs/' directory for detailed information
-4. Review the plots saved in 'logs/' for visualizations
-5. Customize hyperparameters in 'src/config.py' for your needs
+3. Run eye movement analysis: python -c "from src.eye_interface import run_eye_tracking_session; run_eye_tracking_session()"
+4. Run combined assessment: python -c "from src.combined_analysis import run_combined_assessment; run_combined_assessment()"
+5. Check the logs in 'logs/' directory for detailed information
+6. Review the plots saved in 'logs/' for visualizations
+7. Customize hyperparameters in 'src/config.py' for your needs
 
 Important Note:
 --------------
 This system is for screening purposes only. Professional evaluation by
 qualified specialists is required for proper dyslexia diagnosis.
+
+Features:
+---------
+✓ Handwriting Analysis - CNN-based dyslexia detection from handwriting samples
+✓ Eye Movement Analysis - Real-time gaze tracking using webcam
+✓ Combined Assessment - Multi-modal fusion for improved accuracy
+✓ Child-Friendly Interface - Animated, child-safe visual tasks
+✓ Comprehensive Reporting - Detailed analysis with recommendations
 
 Happy Learning! 🚀
             """)

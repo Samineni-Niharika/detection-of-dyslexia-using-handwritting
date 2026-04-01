@@ -29,7 +29,7 @@ from tensorflow.keras.callbacks import (
 )
 
 # Local imports
-from config import (
+from .config import (
     MODEL_PATH, BEST_MODEL_PATH, LOGS_DIR,
     BATCH_SIZE, EPOCHS, LEARNING_RATE, OPTIMIZER, LOSS_FUNCTION,
     EARLY_STOPPING_PATIENCE, EARLY_STOPPING_MIN_DELTA,
@@ -37,8 +37,8 @@ from config import (
     IMAGE_HEIGHT, IMAGE_WIDTH, IMAGE_CHANNELS,
     RANDOM_SEED, USE_DATA_AUGMENTATION
 )
-from data_preprocessing import ImagePreprocessor, DataAugmentationGenerator
-from model import DyslexiaCNNModel
+from .data_preprocessing import ImagePreprocessor, DataAugmentationGenerator
+from .model import DyslexiaCNNModel
 
 # Setup logging
 logging.basicConfig(

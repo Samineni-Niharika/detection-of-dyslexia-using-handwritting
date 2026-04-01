@@ -25,7 +25,7 @@ from sklearn.metrics import (
 )
 import json
 
-from config import CLASS_LABELS, LOGS_DIR
+from .config import CLASS_LABELS, LOGS_DIR
 
 # Setup logging
 logging.basicConfig(

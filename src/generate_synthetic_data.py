@@ -27,7 +27,7 @@ import logging
 import sys
 sys.path.insert(0, os.path.dirname(__file__) + '/src')
 
-from config import (
+from .config import (
     DATA_DIR, RAW_DATA_DIR, PROCESSED_DATA_DIR,
     IMAGE_HEIGHT, IMAGE_WIDTH, IMAGE_CHANNELS,
     NUM_SYNTHETIC_DYSLEXIC_SAMPLES, NUM_SYNTHETIC_NON_DYSLEXIC_SAMPLES,

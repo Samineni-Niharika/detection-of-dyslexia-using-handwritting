@@ -23,7 +23,7 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator
 import pickle
 
 # Import configuration
-from config import (
+from .config import (
     IMAGE_HEIGHT, IMAGE_WIDTH, IMAGE_CHANNELS,
     TRAIN_SPLIT, VAL_SPLIT, TEST_SPLIT,
     RANDOM_SEED, AUGMENTATION_PARAMS, USE_DATA_AUGMENTATION,
